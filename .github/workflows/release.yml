@@ -80,7 +80,7 @@ jobs:
         run: |
           if [[ "$RUNNER_OS" == "Windows" ]]; then
             if [ -f port-tester-${{ matrix.target }}.zip ]; then
-              CertUtil -hashfile port-tester-${{ matrix.target }}.zip SHA256 | findstr /R /C:"^[0-9A-Fa-f]*$" > port-tester-${{ matrix.target }}.zip.sha256
+              pwsh -Command "$hash = (CertUtil -hashfile port-tester-${{ matrix.target }}.zip SHA256)[1].Replace(' ', ''); Set-Content -Path port-tester-${{ matrix.target }}.zip.sha256 -Value $hash"
             fi
           else
             if [ -f port-tester-${{ matrix.target }}.tar.gz ]; then
