@@ -28,7 +28,7 @@ curl http://localhost:8081 # Test response
 
 ## Configuration
 
-| Option       | Description                       | Default | Properties         |
-| ------------ | --------------------------------- | ------- | ------------------ |
-| --port, -p   | Port to listen on                 | 3000    | `1–65535`          |
-| --exit-after | Seconds before automatic shutdown | (none)  | `1–86400` (24 hrs) |
+| Option                   | Description                       | Default  | Properties         |
+| ------------------------ | --------------------------------- | -------- | ------------------ |
+| `--port, -p <port>`      | Port to listen on                 | `3000`   | `1–65535`          |
+| `--exit-after <seconds>` | Seconds before automatic shutdown | _(none)_ | `1–86400` (24 hrs) |
