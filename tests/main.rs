@@ -29,3 +29,12 @@ async fn test_tcp_listener_binding() {
     assert!(port > 0);
     drop(listener);
 }
+
+#[tokio::test]
+async fn test_tcp_listener_specific_port() {
+    // Use a port that is unlikely to be in use
+    let test_port = 54321;
+    let (listener, port) = get_tcp_listener(test_port).await;
+    assert_eq!(port, test_port);
+    drop(listener);
+}
