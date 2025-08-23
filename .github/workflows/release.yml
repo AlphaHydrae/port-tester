@@ -1,0 +1,75 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build-release:
+    name: Build and Release Binaries
+    runs-on: ubuntu-22.04
+    strategy:
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-22.04
+          - target: x86_64-apple-darwin
+            os: macos-latest
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+          - target: aarch64-unknown-linux-gnu # Raspberry Pi 64-bit
+            os: ubuntu-22.04
+          - target: armv7-unknown-linux-gnueabihf # Raspberry Pi 32-bit
+            os: ubuntu-22.04
+          - target: aarch64-apple-darwin # Apple Silicon (M1/M2)
+            os: macos-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v5
+
+      - name: Install Rust toolchain
+        uses: actions-rs/toolchain@v1
+        with:
+          toolchain: stable
+          target: ${{ matrix.target }}
+          profile: minimal
+          override: true
+
+      - name: Build release binary
+        run: cargo build --release --target ${{ matrix.target }}
+
+      - name: Compress binary
+        run: |
+          if [[ "${{ matrix.os }}" == "windows-latest" ]]; then
+            7z a port-tester-${{ matrix.target }}.zip target/${{ matrix.target }}/release/port-tester.exe
+          else
+            tar -czvf port-tester-${{ matrix.target }}.tar.gz -C target/${{ matrix.target }}/release port-tester
+          fi
+        shell: bash
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: port-tester-${{ matrix.target }}
+          path: |
+            port-tester-${{ matrix.target }}.tar.gz
+            port-tester-${{ matrix.target }}.zip
+
+  create-release:
+    name: Create GitHub Release
+    needs: build-release
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: ./artifacts
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ./artifacts/**
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
