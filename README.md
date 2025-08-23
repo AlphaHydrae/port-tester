@@ -26,6 +26,11 @@ port-tester "Test response" --port 8081 --exit-after 60
 curl http://localhost:8081 # Test response
 ```
 
+## Installation
+
+Download the [latest release
+here](https://github.com/AlphaHydrae/port-tester/releases).
+
 ## Configuration
 
 | Option                   | Description                       | Default  | Properties         |
