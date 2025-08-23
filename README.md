@@ -32,3 +32,7 @@ curl http://localhost:8081 # Test response
 | ------------------------ | --------------------------------- | -------- | ------------------ |
 | `--port, -p <port>`      | Port to listen on                 | `3000`   | `1–65535`          |
 | `--exit-after <seconds>` | Seconds before automatic shutdown | _(none)_ | `1–86400` (24 hrs) |
+
+## Credits
+
+GitHub Copilot did ~~pretty much all~~ most of the work.
