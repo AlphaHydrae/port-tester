@@ -9,20 +9,14 @@ Useful for testing port accessibility.
 ## Usage
 
 ```sh
-# Start server on default port 3000
-port-tester
-
-# Test from another terminal
+port-tester --exit-after 60 &
 curl http://localhost:3000 # Hello, World!
 ```
 
 With options:
 
 ```sh
-# Start server on port 8081, exit after 60 seconds
-port-tester "Test response" --port 8081 --exit-after 60
-
-# Test from another terminal
+port-tester "Test response" --port 8081 --exit-after 60 &
 curl http://localhost:8081 # Test response
 ```
 
