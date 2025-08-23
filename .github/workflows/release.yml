@@ -22,8 +22,6 @@ jobs:
             runs-on: macos-latest
           - target: aarch64-apple-darwin # Apple Silicon (M1/M2/M3/M4)
             runs-on: macos-latest
-          - target: x86_64-pc-windows-msvc
-            runs-on: windows-latest
     runs-on: ${{ matrix.runs-on }}
     steps:
       - name: Add Rust target for aarch64
@@ -68,27 +66,13 @@ jobs:
         run: cargo build --release --target ${{ matrix.target }}
 
       - name: Compress binary
-        run: |
-          if [[ "$RUNNER_OS" == "Windows" ]]; then
-            7z a port-tester-${{ matrix.target }}.zip target/${{ matrix.target }}/release/port-tester.exe
-          else
-            tar -czvf port-tester-${{ matrix.target }}.tar.gz -C target/${{ matrix.target }}/release port-tester
-          fi
+        run: tar -czvf port-tester-${{ matrix.target }}.tar.gz -C target/${{ matrix.target }}/release port-tester
         shell: bash
 
       - name: Generate SHA256 digest
         run: |
-          if [[ "$RUNNER_OS" == "Windows" ]]; then
-            if [ -f port-tester-${{ matrix.target }}.zip ]; then
-              pwsh -Command "$hash = (CertUtil -hashfile port-tester-${{ matrix.target }}.zip SHA256)[1].Replace(' ', ''); Set-Content -Path port-tester-${{ matrix.target }}.zip.sha256 -Value $hash"
-            fi
-          else
-            if [ -f port-tester-${{ matrix.target }}.tar.gz ]; then
-              shasum -a 256 port-tester-${{ matrix.target }}.tar.gz | awk '{print $1}' > port-tester-${{ matrix.target }}.tar.gz.sha256
-            fi
-            if [ -f port-tester-${{ matrix.target }}.zip ]; then
-              shasum -a 256 port-tester-${{ matrix.target }}.zip | awk '{print $1}' > port-tester-${{ matrix.target }}.zip.sha256
-            fi
+          if [ -f port-tester-${{ matrix.target }}.tar.gz ]; then
+            shasum -a 256 port-tester-${{ matrix.target }}.tar.gz | awk '{print $1}' > port-tester-${{ matrix.target }}.tar.gz.sha256
           fi
         shell: bash
 
@@ -99,8 +83,6 @@ jobs:
           path: |
             port-tester-${{ matrix.target }}.tar.gz
             port-tester-${{ matrix.target }}.tar.gz.sha256
-            port-tester-${{ matrix.target }}.zip
-            port-tester-${{ matrix.target }}.zip.sha256
 
   create-release:
     name: Create GitHub Release
