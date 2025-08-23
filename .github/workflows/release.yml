@@ -9,25 +9,36 @@ on:
 jobs:
   build-release:
     name: Build and Release Binaries
-    runs-on: ubuntu-22.04
     strategy:
       matrix:
         include:
           - target: x86_64-unknown-linux-gnu
-            os: ubuntu-22.04
-          - target: x86_64-apple-darwin
-            os: macos-latest
-          - target: x86_64-pc-windows-msvc
-            os: windows-latest
+            runs-on: ubuntu-24.04
           - target: aarch64-unknown-linux-gnu # Raspberry Pi 64-bit
-            os: ubuntu-22.04
+            runs-on: ubuntu-24.04
           - target: armv7-unknown-linux-gnueabihf # Raspberry Pi 32-bit
-            os: ubuntu-22.04
-          - target: aarch64-apple-darwin # Apple Silicon (M1/M2)
-            os: macos-latest
+            runs-on: ubuntu-24.04
+          - target: x86_64-apple-darwin
+            runs-on: macos-latest
+          - target: aarch64-apple-darwin # Apple Silicon (M1/M2/M3/M4)
+            runs-on: macos-latest
+          - target: x86_64-pc-windows-msvc
+            runs-on: windows-latest
+    runs-on: ${{ matrix.runs-on }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
+
+      - name: Cache cargo registry and build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
 
       - name: Install Rust toolchain
         uses: actions-rs/toolchain@v1
@@ -42,7 +53,7 @@ jobs:
 
       - name: Compress binary
         run: |
-          if [[ "${{ matrix.os }}" == "windows-latest" ]]; then
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
             7z a port-tester-${{ matrix.target }}.zip target/${{ matrix.target }}/release/port-tester.exe
           else
             tar -czvf port-tester-${{ matrix.target }}.tar.gz -C target/${{ matrix.target }}/release port-tester
