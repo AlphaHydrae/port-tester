@@ -3,7 +3,7 @@ name: release
 on:
   push:
     tags:
-      - 'v*'
+      - 'v*.*.*'
   workflow_dispatch:
 
 jobs:
@@ -49,13 +49,25 @@ jobs:
           fi
         shell: bash
 
+      - name: Generate SHA256 digest
+        run: |
+          if [[ -f port-tester-${{ matrix.target }}.tar.gz ]]; then
+            shasum -a 256 port-tester-${{ matrix.target }}.tar.gz | awk '{print $1}' > port-tester-${{ matrix.target }}.tar.gz.sha256
+          fi
+          if [[ -f port-tester-${{ matrix.target }}.zip ]]; then
+            shasum -a 256 port-tester-${{ matrix.target }}.zip | awk '{print $1}' > port-tester-${{ matrix.target }}.zip.sha256
+          fi
+        shell: bash
+
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: port-tester-${{ matrix.target }}
           path: |
             port-tester-${{ matrix.target }}.tar.gz
+            port-tester-${{ matrix.target }}.tar.gz.sha256
             port-tester-${{ matrix.target }}.zip
+            port-tester-${{ matrix.target }}.zip.sha256
 
   create-release:
     name: Create GitHub Release
