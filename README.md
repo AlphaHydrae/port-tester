@@ -3,6 +3,9 @@
 A minimal HTTP server that responds to any request with a user-provided string.
 Useful for testing port accessibility.
 
+[![build](https://github.com/AlphaHydrae/port-tester/actions/workflows/build.yml/badge.svg)](https://github.com/AlphaHydrae/port-tester/actions/workflows/build.yml)
+[![MIT License](https://img.shields.io/static/v1?label=license&message=MIT&color=informational)](https://opensource.org/licenses/MIT)
+
 ## Usage
 
 ```sh
