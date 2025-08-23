@@ -1,3 +1,5 @@
+use anstream::eprintln;
+use anstyle::{AnsiColor, Style};
 use axum::{Router, routing::any};
 use clap::Parser;
 use tokio::net::TcpListener;
@@ -30,9 +32,20 @@ where
 
 pub async fn get_tcp_listener(port: u16) -> (TcpListener, u16) {
     let addr = format!("0.0.0.0:{}", port);
-    let listener = TcpListener::bind(&addr)
-        .await
-        .expect("Failed to bind TCP listener");
+    let listener = match TcpListener::bind(&addr).await {
+        Ok(l) => l,
+        Err(e) => {
+            let style = Style::new().fg_color(Some(AnsiColor::Red.into())).bold();
+            let error_prefix = format!("{style}error:{style:#}");
+            if e.kind() == std::io::ErrorKind::AddrInUse {
+                eprintln!("{error_prefix} port {port} is already in use.");
+                std::process::exit(100);
+            } else {
+                eprintln!("{error_prefix} failed to bind TCP listener: {e}");
+                std::process::exit(101);
+            }
+        }
+    };
     let actual_port = listener
         .local_addr()
         .expect("Failed to get local address")
