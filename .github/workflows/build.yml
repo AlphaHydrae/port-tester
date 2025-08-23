@@ -40,6 +40,12 @@ jobs:
       - name: Run tests
         run: cargo test --verbose
 
+      - name: Analyze code
+        run: cargo clippy -- -D warnings
+
+      - name: Check code formatting
+        run: cargo fmt -- --check
+
       - name: Ensure there are no uncommitted changes
         run: |
           git status --porcelain
