@@ -70,11 +70,17 @@ jobs:
 
       - name: Generate SHA256 digest
         run: |
-          if [[ -f port-tester-${{ matrix.target }}.tar.gz ]]; then
-            shasum -a 256 port-tester-${{ matrix.target }}.tar.gz | awk '{print $1}' > port-tester-${{ matrix.target }}.tar.gz.sha256
-          fi
-          if [[ -f port-tester-${{ matrix.target }}.zip ]]; then
-            shasum -a 256 port-tester-${{ matrix.target }}.zip | awk '{print $1}' > port-tester-${{ matrix.target }}.zip.sha256
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            if [ -f port-tester-${{ matrix.target }}.zip ]; then
+              CertUtil -hashfile port-tester-${{ matrix.target }}.zip SHA256 | findstr /R /C:"^[0-9A-Fa-f]*$" > port-tester-${{ matrix.target }}.zip.sha256
+            fi
+          else
+            if [ -f port-tester-${{ matrix.target }}.tar.gz ]; then
+              shasum -a 256 port-tester-${{ matrix.target }}.tar.gz | awk '{print $1}' > port-tester-${{ matrix.target }}.tar.gz.sha256
+            fi
+            if [ -f port-tester-${{ matrix.target }}.zip ]; then
+              shasum -a 256 port-tester-${{ matrix.target }}.zip | awk '{print $1}' > port-tester-${{ matrix.target }}.zip.sha256
+            fi
           fi
         shell: bash
 
